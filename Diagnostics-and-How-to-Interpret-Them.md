@@ -104,7 +104,7 @@ An alternative in this situation is to consider whether it is reasonable to expe
 In some situations (again, particularly at early waves) the simulator behaviour may be so volatile that no amount of tweaking the emulator structure or the training set is going to produce an acceptable emulator. In this case, we should not be afraid to ignore this output for this wave of emulation - the history matching framework means that introducing this output at later waves does not invalidate the inference. Typically, as the input parameter space is reduced, volatile simulator behaviour settles down and their outputs can be more reliably emulated. **It is better to leave out a misbehaving output and reintroduce it at a later stage than it is to produce a non-informative emulator for it.**
 
 ## Sample Diagnostic Workflow
-Included is a collection of commands that may be used to modify emulators. Here, we assume a collection of emulators $ems$, the emulator in question $em_diag$, training points $train$, validation points $valid$, and output targets $targs$.
+Included is a collection of commands that may be used to modify emulators. Here, we assume a collection of emulators `ems`, the emulator in question `em_diag`, training points `train`, validation points `valid`, and output targets `targs`.
 
 ```{r}
 problem_points <- validation_diagnostics(em_diag, targs, valid)
