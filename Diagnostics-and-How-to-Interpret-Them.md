@@ -103,5 +103,41 @@ An alternative in this situation is to consider whether it is reasonable to expe
 ### Discarding Emulators
 In some situations (again, particularly at early waves) the simulator behaviour may be so volatile that no amount of tweaking the emulator structure or the training set is going to produce an acceptable emulator. In this case, we should not be afraid to ignore this output for this wave of emulation - the history matching framework means that introducing this output at later waves does not invalidate the inference. Typically, as the input parameter space is reduced, volatile simulator behaviour settles down and their outputs can be more reliably emulated. **It is better to leave out a misbehaving output and reintroduce it at a later stage than it is to produce a non-informative emulator for it.**
 
+## Sample Diagnostic Workflow
+Included is a collection of commands that may be used to modify emulators. Here, we assume a collection of emulators $ems$, the emulator in question $em_diag$, training points $train$, validation points $valid$, and output targets $targs$.
+
+```{r}
+problem_points <- validation_diagnostics(em_diag, targs, valid)
+nrow(problem_points) # Check how many
+validation_diagnostics(em_diag, targs, valid, stdev = 2) # Reduce the allowed error bars
+nth_implausible(subset_emulators(ems, names(ems)[!names(ems) == em_diag$output_name]), problem_points, targs) # Check the implausibility w.r.t. remaining emulators
+em_diag$implausibility(problem_points, targs[[em_diag$output_name]]) # Check this emulator implausibility
+validation_pairs(ems, valid, targs) # Look at structure
+sumamry(em_diag$model) # Check the model fit
+em_diag <- em_diag$mult_sigma(1.2) # Increase sigma by 20%
+em_diag <- em_diag$set_hyperparams(list(theta = 0.4)) # Reduce correlation length to 0.4
+point_ranges <- em_diag$ranges
+extra_points <- setNames(data.frame(t(apply(problem_points, 1, function(x)
+ x + purrr::map_dbl(point_ranges, ~runif(1, .[[1]], .[[2]])/100))),
+names(point_ranges) # Put points in neighbourhood of each flagged point
+## We would put extra_points into the simulator to get extra_runs...
+## The ... below would be any additional arguments to emulator_from_data. Not to be included verbatim!
+new_em <- emulator_from_data(rbind(train, extra_points), c(em_diag$output_name), point_ranges, ...)
+print(em_diag)
+print(new_em) # Comparison of regression terms
+ems[[em_diag$output_name]] <- new_em
+## Alternatively, retrain all emulators
+new_ems <- emulator_from_data(rbind(train, extra_points), names(targs), point_ranges, ...)
+## Rerun validation diagnostics and repeat if necessary
+## Transforming outputs - eg log transformation
+trafo_data <- train
+trafo_data[,em_diag$output_name] <- log(trafo_data[,em_diag$output_name])
+log_em <- emulator_from_data(#etc etc
+## Bad output at this wave: give up on it
+ems <- subset_emulators(ems, names(ems)[!names(ems) == em_diag$output_name])
+## Continue with history match
+```
+
 <a name="pukelsheim">1</a>: Remember that this is less stringent than the usual $3\sigma$ rule that arises from a normal distribution!
+
 <a name="notnormal">2</a>: Again, the emulators are not based on a normal distribution so we should not hold too tightly to the idea that this should be a normally distributed collection of errors, and the stipulation, say, that $95\%$ of errors should lie within $[-2,2]$ is not appropriate. The vague concepts of shape and scale that would come from normality, however, are useful.
