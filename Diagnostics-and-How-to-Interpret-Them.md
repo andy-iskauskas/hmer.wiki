@@ -118,8 +118,8 @@ em_diag <- em_diag$mult_sigma(1.2) # Increase sigma by 20%
 em_diag <- em_diag$set_hyperparams(list(theta = 0.4)) # Reduce correlation length to 0.4
 point_ranges <- em_diag$ranges
 extra_points <- setNames(data.frame(t(apply(problem_points, 1, function(x)
- x + purrr::map_dbl(point_ranges, ~runif(1, .[[1]], .[[2]])/100))),
-names(point_ranges) # Put points in neighbourhood of each flagged point
+ x + purrr::map_dbl(point_ranges, ~runif(1, .[[1]], .[[2]])/100)))),
+names(point_ranges)) # Put points in neighbourhood of each flagged point
 ## We would put extra_points into the simulator to get extra_runs...
 ## The ... below would be any additional arguments to emulator_from_data. Not to be included verbatim!
 new_em <- emulator_from_data(rbind(train, extra_points), c(em_diag$output_name), point_ranges, ...)
